@@ -1,7 +1,6 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
-using System.Diagnostics;
 namespace StreetNet {
     public class MainForm : Form {
         Panel sidebar, mainPanel;
@@ -22,11 +21,11 @@ namespace StreetNet {
             b1.Click += (s,e) => Show(pG); b2.Click += (s,e) => Show(pageMulti); b3.Click += (s,e) => Show(pM); b4.Click += (s,e) => Show(pC);
             sidebar.Controls.AddRange(new Control[]{ b1,b2,b3,b4 });
             var play = new Button(){ Text="▶  PLAY", Size=new Size(180,55), Location=new Point(720,520), BackColor=Color.FromArgb(109,255,0), ForeColor=Color.Black, Font=new Font("Arial",16,FontStyle.Bold), FlatStyle=FlatStyle.Flat };
-            play.Click += (s,e) => {
-                if(string.IsNullOrWhiteSpace(pageMulti.nickBox.Text)){ MessageBox.Show("Isi nickname dulu bos!"); return; }
-                try { Process.Start("gta_sa.exe", "-c " + pageMulti.ipBox.Text); } catch { MessageBox.Show("GTA SA gak ketemu! Taro StreetNet.exe di folder GTA SA."); }
-            };
+            play.Click += (s,e) => SampConnector.Play(pageMulti.nickBox.Text, pageMulti.ipBox.Text);
             this.Controls.Add(sidebar); this.Controls.Add(mainPanel); this.Controls.Add(play);
+            // Load save-an terakhir
+            var save = SaveManager.Load();
+            if(save.Length >= 2) { pageMulti.nickBox.Text = save[0]; pageMulti.ipBox.Text = save[1]; }
             Show(pageMulti);
         }
         void Show(Panel p){ foreach(Control c in mainPanel.Controls) c.Visible=false; p.Visible=true; p.BringToFront(); }
